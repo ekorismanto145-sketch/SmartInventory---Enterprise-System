@@ -15,7 +15,7 @@
 </style>
 <div class="space-y-6">
     {{-- Hero Banner AI --}}
-    <div class="rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 dark:from-indigo-950 dark:via-slate-900 dark:to-violet-950 p-6 text-white shadow-md border border-indigo-500/30 dark:border-indigo-800/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 dark:from-indigo-950 dark:via-slate-900 dark:to-violet-950 p-6 text-white shadow-lg shadow-indigo-500/20 dark:shadow-slate-950/70 border border-indigo-500/30 dark:border-indigo-800/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="space-y-1">
             <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-semibold tracking-wide">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -32,9 +32,17 @@
 
         <button id="run-ai-btn" type="button"
                 class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-sm font-bold shadow-sm transition shrink-0">
-            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-            <span>Analisis Ulang AI</span>
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span id="run-ai-label">Analisis AI</span>
         </button>
+    </div>
+
+    <div id="ai-empty" class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-10 text-center space-y-2">
+        <div class="mx-auto w-12 h-12 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">Siap Menganalisis Inventaris</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Klik tombol <strong>Analisis AI</strong> di atas untuk melihat hasil analisis stok, penjualan, dan rekomendasi cerdas.</p>
     </div>
 
     <div id="ai-loading" class="hidden rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 p-6 text-center">
@@ -44,7 +52,7 @@
         </div>
     </div>
 
-    <div id="ai-cards" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div id="ai-cards" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5">
         @foreach ($aiInsights as $index => $insight)
             @php
                 $style = match($insight['type']) {
@@ -74,7 +82,7 @@
                     ],
                 };
             @endphp
-            <div class="ai-card-animate rounded-2xl border p-5 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-300 flex flex-col justify-between {{ $style['card'] }}"
+            <div class="ai-card-animate rounded-2xl border p-5 shadow-md shadow-slate-200/70 dark:shadow-slate-950/60 hover:-translate-y-1 hover:shadow-xl transition-all duration-300 flex flex-col justify-between {{ $style['card'] }}"
                  style="animation-delay: {{ $index * 120 }}ms;">
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-3">
@@ -119,13 +127,20 @@
     }
 
     document.getElementById('run-ai-btn')?.addEventListener('click', () => {
+        const empty = document.getElementById('ai-empty');
         const loading = document.getElementById('ai-loading');
         const cards = document.getElementById('ai-cards');
+        const label = document.getElementById('run-ai-label');
+
+        empty?.classList.add('hidden');
+        cards?.classList.add('hidden');
         loading?.classList.remove('hidden');
-        cards?.classList.add('opacity-40', 'pointer-events-none');
+
         setTimeout(() => {
-            window.location.reload();
-        }, 600);
+            loading?.classList.add('hidden');
+            cards?.classList.remove('hidden');
+            if (label) label.textContent = 'Analisis Ulang AI';
+        }, 700);
     });
 </script>
 @endpush

@@ -3,12 +3,42 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Sale;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $todayDate = Carbon::today()->toDateString();
+        $startDate = $request->query('start_date', Carbon::today()->startOfMonth()->toDateString());
+        $endDate = $request->query('end_date', $todayDate);
+
+        // Pastikan tanggal tidak melebihi hari ini
+        if ($startDate > $todayDate) {
+            $startDate = $todayDate;
+        }
+        if ($endDate > $todayDate) {
+            $endDate = $todayDate;
+        }
+        if ($startDate > $endDate) {
+            $startDate = $endDate;
+        }
+
+        $salesInPeriod = Sale::whereBetween('sold_at', [
+            Carbon::parse($startDate)->startOfDay(),
+            Carbon::parse($endDate)->endOfDay(),
+        ]);
+
+        $salesSummary = [
+            'transactions' => (clone $salesInPeriod)->count(),
+            'qty_sold'     => (int) (clone $salesInPeriod)->sum('qty'),
+            'revenue'      => (float) (clone $salesInPeriod)->sum('total_revenue'),
+            'profit'       => (float) (clone $salesInPeriod)->sum('profit'),
+        ];
+
         $products = Product::orderBy('category')->orderBy('name')->get();
         $kritisProducts = Product::kritis()->orderBy('stock', 'asc')->get();
 
@@ -39,7 +69,11 @@ class ReportController extends Controller
             'totalSellValue',
             'potentialProfit',
             'categorySummary',
-            'aiInsights'
+            'aiInsights',
+            'startDate',
+            'endDate',
+            'todayDate',
+            'salesSummary'
         ));
     }
 

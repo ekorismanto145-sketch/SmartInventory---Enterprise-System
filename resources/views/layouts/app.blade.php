@@ -39,7 +39,7 @@
     @auth
         {{-- Sidebar --}}
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-indigo-800 dark:bg-slate-950 text-white border-r border-indigo-900 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out print:hidden">
-            <div class="h-16 px-5 flex items-center justify-between border-b border-indigo-700/60 dark:border-slate-800">
+            <div class="h-16 px-5 flex items-center justify-between border-b border-indigo-500/50 dark:border-slate-800">
                 <a href="{{ route('products.index') }}" class="flex items-center gap-2.5 font-bold text-lg tracking-tight">
                     <span class="bg-white text-indigo-700 p-1.5 rounded-md flex items-center justify-center">
                         <i data-lucide="boxes" class="w-4 h-4"></i>
@@ -79,8 +79,8 @@
                 </a>
 
                 @if (Auth::user()->isAdmin())
-                    <div class="pt-3 mt-3 border-t border-indigo-700/60 dark:border-slate-800">
-                        <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300 dark:text-slate-500">Admin</p>
+                    <div class="pt-3 mt-3 border-t border-indigo-500/50 dark:border-slate-800">
+                        <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-200 dark:text-slate-400">Admin</p>
                         <a href="{{ route('reports.index') }}"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('reports.index') ? 'bg-indigo-900/80 dark:bg-slate-800 text-white' : 'text-indigo-100 hover:bg-indigo-700/60 dark:hover:bg-slate-900' }}">
                             <i data-lucide="file-bar-chart" class="w-4 h-4"></i>
@@ -95,16 +95,16 @@
                     </div>
                 @endif
 
-                <div class="pt-3 mt-3 border-t border-indigo-700/60 dark:border-slate-800">
+                <div class="pt-3 mt-3 border-t border-indigo-500/50 dark:border-slate-800">
                     <a href="{{ route('profile.edit') }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('profile.*') ? 'bg-indigo-900/80 dark:bg-slate-800 text-white' : 'text-indigo-100 hover:bg-indigo-700/60 dark:hover:bg-slate-900' }}">
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('profile.*') ? 'bg-indigo-950/70 dark:bg-slate-800 text-white' : 'text-white/90 hover:bg-indigo-700/70 dark:hover:bg-slate-900' }}">
                         <i data-lucide="user-circle" class="w-4 h-4"></i>
                         <span>Profil</span>
                     </a>
                 </div>
             </nav>
 
-            <div class="p-4 border-t border-indigo-700/60 dark:border-slate-800 space-y-3">
+            <div class="p-4 border-t border-indigo-500/50 dark:border-slate-800 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
                         @if (Auth::user()->avatar)
@@ -229,6 +229,7 @@
         function toggleTheme() {
             const isDark = document.documentElement.classList.toggle('dark');
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            window.dispatchEvent(new Event('themeChanged'));
         }
         document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
         document.getElementById('theme-toggle-guest')?.addEventListener('click', toggleTheme);

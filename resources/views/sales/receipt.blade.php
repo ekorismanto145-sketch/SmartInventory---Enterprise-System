@@ -39,17 +39,21 @@
             </div>
         </div>
 
-        <div class="space-y-1.5 border-b border-dashed border-slate-300 dark:border-slate-600 pb-3">
-            <p class="font-bold">{{ $sale->product->name ?? '-' }}</p>
-            <div class="flex justify-between text-slate-600 dark:text-slate-300">
-                <span>{{ $sale->qty }} x Rp {{ number_format($sale->sell_price, 0, ',', '.') }}</span>
-                <span class="font-bold text-slate-900 dark:text-white">Rp {{ number_format($sale->total_revenue, 0, ',', '.') }}</span>
-            </div>
+        <div class="space-y-2 border-b border-dashed border-slate-300 dark:border-slate-600 pb-3">
+            @foreach ($items as $item)
+                <div>
+                    <p class="font-bold">{{ $item->product->name ?? '-' }}</p>
+                    <div class="flex justify-between text-slate-600 dark:text-slate-300">
+                        <span>{{ $item->qty }} x Rp {{ number_format($item->sell_price, 0, ',', '.') }}</span>
+                        <span class="font-bold text-slate-900 dark:text-white">Rp {{ number_format($item->total_revenue, 0, ',', '.') }}</span>
+                    </div>
+                </div>
+            @endforeach
         </div>
 
         <div class="flex justify-between text-sm font-bold pt-1">
             <span>TOTAL BAYAR</span>
-            <span class="text-indigo-600 dark:text-indigo-400">Rp {{ number_format($sale->total_revenue, 0, ',', '.') }}</span>
+            <span class="text-indigo-600 dark:text-indigo-400">Rp {{ number_format($items->sum('total_revenue'), 0, ',', '.') }}</span>
         </div>
 
         <p class="text-center text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-dashed border-slate-300 dark:border-slate-600">

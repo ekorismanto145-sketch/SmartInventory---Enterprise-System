@@ -20,10 +20,59 @@
         </button>
     </div>
 
+    {{-- Filter Tanggal Laporan --}}
+    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm print:hidden">
+        <form action="{{ route('reports.index') }}" method="GET" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+            <div class="flex-1">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Dari Tanggal</label>
+                <input type="date" name="start_date" value="{{ $startDate }}" max="{{ $todayDate }}" required
+                    class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white dark:[color-scheme:dark] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="flex-1">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Sampai Tanggal</label>
+                <input type="date" name="end_date" value="{{ $endDate }}" max="{{ $todayDate }}" required
+                    class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white dark:[color-scheme:dark] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                    <i data-lucide="filter" class="w-4 h-4"></i>
+                    <span>Terapkan</span>
+                </button>
+                <a href="{{ route('reports.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-medium transition">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Reset</span>
+                </a>
+            </div>
+        </form>
+    </div>
+
     {{-- Header Khusus Cetak --}}
     <div class="hidden print:block border-b border-slate-300 pb-4 mb-4">
-        <h1 class="text-xl font-bold text-slate-900">Laporan Inventaris — SmartInventory System</h1>
-        <p class="text-xs text-slate-600">Dicetak oleh: {{ Auth::user()->name }} ({{ strtoupper(Auth::user()->role) }}) | Tanggal: {{ now()->format('d/m/Y H:i') }}</p>
+        <h1 class="text-xl font-bold text-slate-900 dark:text-white">Laporan Inventaris & Penjualan — SmartInventory System</h1>
+        <p class="text-xs text-slate-600 dark:text-slate-300">
+            Periode: {{ \Carbon\Carbon::parse($startDate)->format('d/m/Y') }} s/d {{ \Carbon\Carbon::parse($endDate)->format('d/m/Y') }} |
+            Dicetak oleh: {{ Auth::user()->name }} ({{ strtoupper(Auth::user()->role) }}) | {{ now()->format('d/m/Y H:i') }}
+        </p>
+    </div>
+
+    {{-- Ringkasan Penjualan Periode Terpilih --}}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm">
+            <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Transaksi ({{ \Carbon\Carbon::parse($startDate)->format('d/m') }}–{{ \Carbon\Carbon::parse($endDate)->format('d/m') }})</p>
+            <p class="text-xl font-bold text-slate-900 dark:text-white mt-1">{{ number_format($salesSummary['transactions']) }}x</p>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm">
+            <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Barang Terjual</p>
+            <p class="text-xl font-bold text-amber-600 dark:text-amber-400 mt-1">{{ number_format($salesSummary['qty_sold']) }} unit</p>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm">
+            <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Pendapatan Periode</p>
+            <p class="text-xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">Rp {{ number_format($salesSummary['revenue'], 0, ',', '.') }}</p>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm">
+            <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Keuntungan Periode</p>
+            <p class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">Rp {{ number_format($salesSummary['profit'], 0, ',', '.') }}</p>
+        </div>
     </div>
 
     {{-- Ringkasan Valuasi --}}

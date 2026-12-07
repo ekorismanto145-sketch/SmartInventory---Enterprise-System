@@ -284,10 +284,11 @@
     kritisCheckbox?.addEventListener('change', liveFilter);
 
     const ctx = document.getElementById('stockChart');
+    let stockChartInstance = null;
     if (ctx) {
         const isDark = document.documentElement.classList.contains('dark');
-        const textColor = isDark ? '#cbd5e1' : '#1e293b';
-        const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(100, 116, 139, 0.25)';
+        const textColor = isDark ? '#f8fafc' : '#0f172a';
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.15)' : 'rgba(100, 116, 139, 0.3)';
 
         const chartCtx = ctx.getContext('2d');
         const gradient = chartCtx.createLinearGradient(0, 0, 0, 260);
@@ -303,7 +304,7 @@
         const values = @json($chartData->pluck('total_stock'));
         const totalAll = values.reduce((a, b) => a + Number(b), 0);
 
-        new Chart(ctx, {
+        stockChartInstance = new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: labels,
@@ -366,7 +367,7 @@
                     y: {
                         beginAtZero: true,
                         grid: { color: gridColor },
-                        ticks: { color: textColor }
+                        ticks: { color: textColor, font: { weight: '600' } }
                     }
                 }
             }
@@ -396,8 +397,8 @@
     function renderProfitChart(period) {
         if (!profitCanvas) return;
         const isDark = document.documentElement.classList.contains('dark');
-        const textColor = isDark ? '#cbd5e1' : '#1e293b';
-        const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(100, 116, 139, 0.25)';
+        const textColor = isDark ? '#e2e8f0' : '#0f172a';
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.15)' : 'rgba(100, 116, 139, 0.3)';
         const profitSet = profitDataMap[period] || { labels: [], values: [] };
         const lossSet = lossDataMap[period] || { labels: [], values: [] };
 
@@ -462,8 +463,8 @@
                     }
                 },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: textColor } },
-                    y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor } }
+                    x: { grid: { display: false }, ticks: { color: textColor, font: { weight: '600' } } },
+                    y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, font: { weight: '600' } } }
                 }
             }
         });
@@ -482,5 +483,24 @@
     if (profitCanvas) {
         renderProfitChart('harian');
     }
+
+    window.addEventListener('themeChanged', () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        const newTextColor = isDark ? '#f8fafc' : '#0f172a';
+        const newGridColor = isDark ? 'rgba(148, 163, 184, 0.15)' : 'rgba(100, 116, 139, 0.3)';
+
+        if (stockChartInstance) {
+            stockChartInstance.options.scales.x.ticks.color = newTextColor;
+            stockChartInstance.options.scales.y.ticks.color = newTextColor;
+            stockChartInstance.options.scales.y.grid.color = newGridColor;
+            stockChartInstance.update();
+        }
+        if (profitChartInstance) {
+            profitChartInstance.options.scales.x.ticks.color = newTextColor;
+            profitChartInstance.options.scales.y.ticks.color = newTextColor;
+            profitChartInstance.options.scales.y.grid.color = newGridColor;
+            profitChartInstance.update();
+        }
+    });
 </script>
 @endpush
