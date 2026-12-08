@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="turbo-cache-control" content="no-preview">
     <title>@yield('title', 'SmartInventory — Enterprise System')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -26,6 +27,18 @@
                 lucide.createIcons();
             }
         });
+
+        // Auto-refresh data di background (tanpa reload halaman & tanpa mengganggu saat mengetik)
+        if (!window.__smartInventoryAutoRefresh) {
+            window.__smartInventoryAutoRefresh = setInterval(function () {
+                if (document.visibilityState !== 'visible') return;
+                const active = document.activeElement;
+                if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) return;
+                if (window.Turbo) {
+                    window.Turbo.visit(window.location.href, { action: 'replace' });
+                }
+            }, 15000);
+        }
     </script>
     <style>
         @media print {
