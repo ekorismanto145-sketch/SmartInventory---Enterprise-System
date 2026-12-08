@@ -69,76 +69,49 @@ class ProductController extends Controller
         if (! $isStokTab) {
         $aiInsights = AiInsightService::generate($allProducts, $kritisProducts, $categorySummary, (float) $totalAssetValue);
 
-        // Statistik Penjualan Hari Ini & Grafik Keuntungan (Harian, Mingguan, Bulanan, Tahunan)
+        // Statistik Penjualan Hari Ini & Grafik Keuntungan/Rugi (Harian, Mingguan, Bulanan, Tahunan)
         $today = Carbon::today();
-        $soldToday = (int) Sale::whereDate('sold_at', $today)->sum('qty');
-        $revenueToday = (float) Sale::whereDate('sold_at', $today)->sum('total_revenue');
+        $todayStats = Sale::whereDate('sold_at', $today)
+            ->selectRaw('COALESCE(SUM(qty), 0) as sold_today, COALESCE(SUM(total_revenue), 0) as revenue_today')
+            ->first();
+        $soldToday = (int) ($todayStats->sold_today ?? 0);
+        $revenueToday = (float) ($todayStats->revenue_today ?? 0);
 
         $isPgsql = DB::getDriverName() === 'pgsql';
         $hourExpr = $isPgsql ? 'EXTRACT(HOUR FROM sold_at)' : 'HOUR(sold_at)';
         $monthExpr = $isPgsql ? 'EXTRACT(MONTH FROM sold_at)' : 'MONTH(sold_at)';
         $yearExpr = $isPgsql ? 'EXTRACT(YEAR FROM sold_at)' : 'YEAR(sold_at)';
+        $aggCols = 'SUM(profit) as total_profit, SUM(CASE WHEN profit < 0 THEN ABS(profit) ELSE 0 END) as total_loss';
+
+        $harianRows = Sale::whereDate('sold_at', $today)
+            ->selectRaw("{$hourExpr} as label, {$aggCols}")
+            ->groupBy('label')->orderBy('label')->get();
+        $mingguanRows = Sale::where('sold_at', '>=', Carbon::now()->subDays(6)->startOfDay())
+            ->selectRaw("DATE(sold_at) as label, {$aggCols}")
+            ->groupBy('label')->orderBy('label')->get();
+        $bulananRows = Sale::where('sold_at', '>=', Carbon::now()->startOfYear())
+            ->selectRaw("{$monthExpr} as label, {$aggCols}")
+            ->groupBy('label')->orderBy('label')->get();
+        $tahunanRows = Sale::selectRaw("{$yearExpr} as label, {$aggCols}")
+            ->groupBy('label')->orderBy('label')->get();
+
+        $harianLabels = $harianRows->map(fn ($r) => str_pad((string) (int) $r->label, 2, '0', STR_PAD_LEFT) . ':00');
+        $mingguanLabels = $mingguanRows->map(fn ($r) => Carbon::parse($r->label)->format('d M'));
+        $bulananLabels = $bulananRows->map(fn ($r) => Carbon::create()->month((int) $r->label)->format('M'));
+        $tahunanLabels = $tahunanRows->map(fn ($r) => (string) (int) $r->label);
 
         $profitCharts = [
-            'harian' => [
-                'labels' => Sale::whereDate('sold_at', $today)
-                    ->selectRaw("{$hourExpr} as label, SUM(profit) as total")
-                    ->groupBy('label')->orderBy('label')->get()
-                    ->map(fn ($r) => str_pad((string) (int) $r->label, 2, '0', STR_PAD_LEFT) . ':00'),
-                'values' => Sale::whereDate('sold_at', $today)
-                    ->selectRaw("{$hourExpr} as label, SUM(profit) as total")
-                    ->groupBy('label')->orderBy('label')->pluck('total'),
-            ],
-            'mingguan' => [
-                'labels' => Sale::where('sold_at', '>=', Carbon::now()->subDays(6)->startOfDay())
-                    ->selectRaw('DATE(sold_at) as label, SUM(profit) as total')
-                    ->groupBy('label')->orderBy('label')->get()
-                    ->map(fn ($r) => Carbon::parse($r->label)->format('d M')),
-                'values' => Sale::where('sold_at', '>=', Carbon::now()->subDays(6)->startOfDay())
-                    ->selectRaw('DATE(sold_at) as label, SUM(profit) as total')
-                    ->groupBy('label')->orderBy('label')->pluck('total'),
-            ],
-            'bulanan' => [
-                'labels' => Sale::where('sold_at', '>=', Carbon::now()->startOfYear())
-                    ->selectRaw("{$monthExpr} as label, SUM(profit) as total")
-                    ->groupBy('label')->orderBy('label')->get()
-                    ->map(fn ($r) => Carbon::create()->month((int) $r->label)->format('M')),
-                'values' => Sale::where('sold_at', '>=', Carbon::now()->startOfYear())
-                    ->selectRaw("{$monthExpr} as label, SUM(profit) as total")
-                    ->groupBy('label')->orderBy('label')->pluck('total'),
-            ],
-            'tahunan' => [
-                'labels' => Sale::selectRaw("{$yearExpr} as label, SUM(profit) as total")
-                    ->groupBy('label')->orderBy('label')->pluck('label')->map(fn ($y) => (string) (int) $y),
-                'values' => Sale::selectRaw("{$yearExpr} as label, SUM(profit) as total")
-                    ->groupBy('label')->orderBy('label')->pluck('total'),
-            ],
+            'harian'   => ['labels' => $harianLabels,   'values' => $harianRows->pluck('total_profit')],
+            'mingguan' => ['labels' => $mingguanLabels, 'values' => $mingguanRows->pluck('total_profit')],
+            'bulanan'  => ['labels' => $bulananLabels,  'values' => $bulananRows->pluck('total_profit')],
+            'tahunan'  => ['labels' => $tahunanLabels,  'values' => $tahunanRows->pluck('total_profit')],
         ];
 
         $lossCharts = [
-            'harian' => [
-                'labels' => $profitCharts['harian']['labels'],
-                'values' => Sale::whereDate('sold_at', $today)
-                    ->selectRaw("{$hourExpr} as label, SUM(CASE WHEN profit < 0 THEN ABS(profit) ELSE 0 END) as total")
-                    ->groupBy('label')->orderBy('label')->pluck('total'),
-            ],
-            'mingguan' => [
-                'labels' => $profitCharts['mingguan']['labels'],
-                'values' => Sale::where('sold_at', '>=', Carbon::now()->subDays(6)->startOfDay())
-                    ->selectRaw('DATE(sold_at) as label, SUM(CASE WHEN profit < 0 THEN ABS(profit) ELSE 0 END) as total')
-                    ->groupBy('label')->orderBy('label')->pluck('total'),
-            ],
-            'bulanan' => [
-                'labels' => $profitCharts['bulanan']['labels'],
-                'values' => Sale::where('sold_at', '>=', Carbon::now()->startOfYear())
-                    ->selectRaw("{$monthExpr} as label, SUM(CASE WHEN profit < 0 THEN ABS(profit) ELSE 0 END) as total")
-                    ->groupBy('label')->orderBy('label')->pluck('total'),
-            ],
-            'tahunan' => [
-                'labels' => $profitCharts['tahunan']['labels'],
-                'values' => Sale::selectRaw("{$yearExpr} as label, SUM(CASE WHEN profit < 0 THEN ABS(profit) ELSE 0 END) as total")
-                    ->groupBy('label')->orderBy('label')->pluck('total'),
-            ],
+            'harian'   => ['labels' => $harianLabels,   'values' => $harianRows->pluck('total_loss')],
+            'mingguan' => ['labels' => $mingguanLabels, 'values' => $mingguanRows->pluck('total_loss')],
+            'bulanan'  => ['labels' => $bulananLabels,  'values' => $bulananRows->pluck('total_loss')],
+            'tahunan'  => ['labels' => $tahunanLabels,  'values' => $tahunanRows->pluck('total_loss')],
         ];
         }
 
