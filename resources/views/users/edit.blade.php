@@ -27,8 +27,7 @@
         <div>
             <label class="block text-sm font-medium text-slate-700 dark:text-slate-100 mb-1">Role</label>
             <select name="role" required class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="kasir" @selected(old('role', $user->role) === 'kasir')>Kasir</option>
-                <option value="admin" @selected(old('role', $user->role) === 'admin')>Admin</option>
+                <option value="kasir" selected>Kasir</option>
             </select>
         </div>
 
