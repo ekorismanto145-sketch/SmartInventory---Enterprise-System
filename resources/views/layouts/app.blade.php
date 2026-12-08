@@ -19,6 +19,14 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.12/dist/turbo.es2017-esm.min.js"></script>
+    <script>
+        document.addEventListener('turbo:load', function () {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        });
+    </script>
     <style>
         @media print {
             * {
