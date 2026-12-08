@@ -249,14 +249,17 @@
 
 @push('scripts')
 <script>
+document.addEventListener('turbo:load', function () {
     const searchInput = document.querySelector('input[name="q"]');
     const categorySelect = document.querySelector('select[name="category"]');
     const kritisCheckbox = document.querySelector('input[name="kritis"]');
     const tableContainer = document.getElementById('products-table-container');
 
+    if (!tableContainer || tableContainer.dataset.filterBound) return;
+    tableContainer.dataset.filterBound = '1';
+
     let searchTimer = null;
     async function liveFilter() {
-        if (!tableContainer) return;
         const params = new URLSearchParams();
         params.set('tab', 'stok');
         if (searchInput?.value.trim()) params.set('q', searchInput.value.trim());
@@ -282,6 +285,7 @@
     });
     categorySelect?.addEventListener('change', liveFilter);
     kritisCheckbox?.addEventListener('change', liveFilter);
+});
 
     const ctx = document.getElementById('stockChart');
     let stockChartInstance = null;
