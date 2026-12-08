@@ -26,10 +26,16 @@ class ProfileController extends Controller
         $data = ['name' => $validated['name']];
 
         if ($request->hasFile('avatar')) {
-            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-                Storage::disk('public')->delete($user->avatar);
+            try {
+                if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+                    Storage::disk('public')->delete($user->avatar);
+                }
+                $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            } catch (\Throwable $e) {
+                $user->update($data);
+                return redirect()->route('profile.edit')
+                    ->with('error', 'Upload foto tidak didukung di server read-only (Vercel). Nama profil tetap diperbarui.');
             }
-            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
         }
 
         $user->update($data);
