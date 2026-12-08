@@ -35,16 +35,16 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
     Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
 });
 
-// CRUD Stok Barang & Penjualan (Khusus Kasir)
+// Penjualan (Khusus Kasir)
 Route::middleware(['auth', 'role:kasir'])->group(function () {
-    Route::resource('products', ProductController::class)->except(['index', 'show']);
     Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');
     Route::post('/sales', [SaleController::class, 'store'])->name('sales.store');
     Route::get('/sales/{sale}/receipt', [SaleController::class, 'receipt'])->name('sales.receipt');
 });
 
-// Fitur Khusus Admin: Kelola Akun Kasir/Admin & Laporan
+// Fitur Khusus Admin: CRUD Stok Barang, Kelola Akun Kasir/Admin & Laporan
 Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::resource('products', ProductController::class)->except(['index', 'show']);
     Route::resource('users', UserController::class)->except(['show']);
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
 });

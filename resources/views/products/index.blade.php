@@ -24,7 +24,7 @@
                 </h1>
                 <p class="text-sm text-slate-500 dark:text-slate-400">Kelola data produk dan pantau ketersediaan stok.</p>
             </div>
-            @if (Auth::user()->isKasir())
+            @if (Auth::user()->isAdmin())
                 <a href="{{ route('products.create') }}"
                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
                     <i data-lucide="plus" class="w-4 h-4"></i>
@@ -136,7 +136,7 @@
                         <th class="px-4 py-3 text-right">Harga Beli</th>
                         <th class="px-4 py-3 text-right">Harga Jual</th>
                         <th class="px-4 py-3 text-center">Status</th>
-                        @if (Auth::user()->isKasir())
+                        @if (Auth::user()->isAdmin())
                             <th class="px-4 py-3 text-center">Aksi</th>
                         @endif
                     </tr>
@@ -164,7 +164,7 @@
                                     </span>
                                 @endif
                             </td>
-                            @if (Auth::user()->isKasir())
+                            @if (Auth::user()->isAdmin())
                                 <td class="px-4 py-3 text-center">
                                     <div class="inline-flex items-center gap-1.5">
                                         <a href="{{ route('products.edit', $product) }}"
@@ -188,7 +188,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->isKasir() ? 8 : 7 }}" class="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
+                            <td colspan="{{ Auth::user()->isAdmin() ? 8 : 7 }}" class="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
                                 Tidak ada data barang yang sesuai.
                             </td>
                         </tr>
