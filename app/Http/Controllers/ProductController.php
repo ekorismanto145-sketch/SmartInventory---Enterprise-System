@@ -66,14 +66,19 @@ class ProductController extends Controller
         $soldToday = (int) Sale::whereDate('sold_at', $today)->sum('qty');
         $revenueToday = (float) Sale::whereDate('sold_at', $today)->sum('total_revenue');
 
+        $isPgsql = DB::getDriverName() === 'pgsql';
+        $hourExpr = $isPgsql ? 'EXTRACT(HOUR FROM sold_at)' : 'HOUR(sold_at)';
+        $monthExpr = $isPgsql ? 'EXTRACT(MONTH FROM sold_at)' : 'MONTH(sold_at)';
+        $yearExpr = $isPgsql ? 'EXTRACT(YEAR FROM sold_at)' : 'YEAR(sold_at)';
+
         $profitCharts = [
             'harian' => [
                 'labels' => Sale::whereDate('sold_at', $today)
-                    ->selectRaw('HOUR(sold_at) as label, SUM(profit) as total')
+                    ->selectRaw("{$hourExpr} as label, SUM(profit) as total")
                     ->groupBy('label')->orderBy('label')->get()
-                    ->map(fn ($r) => str_pad((string) $r->label, 2, '0', STR_PAD_LEFT) . ':00'),
+                    ->map(fn ($r) => str_pad((string) (int) $r->label, 2, '0', STR_PAD_LEFT) . ':00'),
                 'values' => Sale::whereDate('sold_at', $today)
-                    ->selectRaw('HOUR(sold_at) as label, SUM(profit) as total')
+                    ->selectRaw("{$hourExpr} as label, SUM(profit) as total")
                     ->groupBy('label')->orderBy('label')->pluck('total'),
             ],
             'mingguan' => [
@@ -87,17 +92,17 @@ class ProductController extends Controller
             ],
             'bulanan' => [
                 'labels' => Sale::where('sold_at', '>=', Carbon::now()->startOfYear())
-                    ->selectRaw('MONTH(sold_at) as label, SUM(profit) as total')
+                    ->selectRaw("{$monthExpr} as label, SUM(profit) as total")
                     ->groupBy('label')->orderBy('label')->get()
                     ->map(fn ($r) => Carbon::create()->month((int) $r->label)->format('M')),
                 'values' => Sale::where('sold_at', '>=', Carbon::now()->startOfYear())
-                    ->selectRaw('MONTH(sold_at) as label, SUM(profit) as total')
+                    ->selectRaw("{$monthExpr} as label, SUM(profit) as total")
                     ->groupBy('label')->orderBy('label')->pluck('total'),
             ],
             'tahunan' => [
-                'labels' => Sale::selectRaw('YEAR(sold_at) as label, SUM(profit) as total')
-                    ->groupBy('label')->orderBy('label')->pluck('label')->map(fn ($y) => (string) $y),
-                'values' => Sale::selectRaw('YEAR(sold_at) as label, SUM(profit) as total')
+                'labels' => Sale::selectRaw("{$yearExpr} as label, SUM(profit) as total")
+                    ->groupBy('label')->orderBy('label')->pluck('label')->map(fn ($y) => (string) (int) $y),
+                'values' => Sale::selectRaw("{$yearExpr} as label, SUM(profit) as total")
                     ->groupBy('label')->orderBy('label')->pluck('total'),
             ],
         ];
