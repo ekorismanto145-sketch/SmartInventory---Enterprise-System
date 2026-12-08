@@ -36,9 +36,11 @@ class Product extends Model
             return $query;
         }
 
-        return $query->where(function (Builder $q) use ($term) {
-            $q->where('sku', 'like', "%{$term}%")
-              ->orWhere('name', 'like', "%{$term}%");
+        $lower = mb_strtolower(trim($term));
+
+        return $query->where(function (Builder $q) use ($lower) {
+            $q->whereRaw('LOWER(sku) LIKE ?', ["%{$lower}%"])
+              ->orWhereRaw('LOWER(name) LIKE ?', ["%{$lower}%"]);
         });
     }
 
