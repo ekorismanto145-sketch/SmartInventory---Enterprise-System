@@ -111,7 +111,7 @@ class ProductController extends Controller
             'harian' => [
                 'labels' => $profitCharts['harian']['labels'],
                 'values' => Sale::whereDate('sold_at', $today)
-                    ->selectRaw('HOUR(sold_at) as label, SUM(CASE WHEN profit < 0 THEN ABS(profit) ELSE 0 END) as total')
+                    ->selectRaw("{$hourExpr} as label, SUM(CASE WHEN profit < 0 THEN ABS(profit) ELSE 0 END) as total")
                     ->groupBy('label')->orderBy('label')->pluck('total'),
             ],
             'mingguan' => [
@@ -123,12 +123,12 @@ class ProductController extends Controller
             'bulanan' => [
                 'labels' => $profitCharts['bulanan']['labels'],
                 'values' => Sale::where('sold_at', '>=', Carbon::now()->startOfYear())
-                    ->selectRaw('MONTH(sold_at) as label, SUM(CASE WHEN profit < 0 THEN ABS(profit) ELSE 0 END) as total')
+                    ->selectRaw("{$monthExpr} as label, SUM(CASE WHEN profit < 0 THEN ABS(profit) ELSE 0 END) as total")
                     ->groupBy('label')->orderBy('label')->pluck('total'),
             ],
             'tahunan' => [
                 'labels' => $profitCharts['tahunan']['labels'],
-                'values' => Sale::selectRaw('YEAR(sold_at) as label, SUM(CASE WHEN profit < 0 THEN ABS(profit) ELSE 0 END) as total')
+                'values' => Sale::selectRaw("{$yearExpr} as label, SUM(CASE WHEN profit < 0 THEN ABS(profit) ELSE 0 END) as total")
                     ->groupBy('label')->orderBy('label')->pluck('total'),
             ],
         ];
