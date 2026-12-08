@@ -59,6 +59,14 @@ class ProductController extends Controller
             DB::raw('SUM(stock * buy_price) as asset_value')
         )->groupBy('category')->orderByDesc('asset_value')->get();
 
+        $isStokTab = $request->query('tab') === 'stok';
+        $aiInsights = [];
+        $soldToday = 0;
+        $revenueToday = 0.0;
+        $profitCharts = ['harian' => ['labels' => collect(), 'values' => collect()], 'mingguan' => ['labels' => collect(), 'values' => collect()], 'bulanan' => ['labels' => collect(), 'values' => collect()], 'tahunan' => ['labels' => collect(), 'values' => collect()]];
+        $lossCharts = $profitCharts;
+
+        if (! $isStokTab) {
         $aiInsights = AiInsightService::generate($allProducts, $kritisProducts, $categorySummary, (float) $totalAssetValue);
 
         // Statistik Penjualan Hari Ini & Grafik Keuntungan (Harian, Mingguan, Bulanan, Tahunan)
@@ -132,6 +140,7 @@ class ProductController extends Controller
                     ->groupBy('label')->orderBy('label')->pluck('total'),
             ],
         ];
+        }
 
         return view('products.index', compact(
             'products',
