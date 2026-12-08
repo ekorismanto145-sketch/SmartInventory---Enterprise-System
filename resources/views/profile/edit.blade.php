@@ -16,7 +16,7 @@
         {{-- Preview & Hapus Foto --}}
         <div class="flex flex-col sm:flex-row items-center gap-5 pb-5 border-b border-slate-200 dark:border-slate-700">
             @if ($user->avatar)
-                <img src="{{ asset('storage/' . $user->avatar) }}" alt="{{ $user->name }}"
+                <img src="{{ str_starts_with($user->avatar, 'data:') ? $user->avatar : asset('storage/' . $user->avatar) }}" alt="{{ $user->name }}"
                      class="w-20 h-20 rounded-full object-cover border-2 border-indigo-500 shadow-sm">
             @else
                 <div class="w-20 h-20 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-2xl font-bold border-2 border-indigo-200 dark:border-indigo-800">

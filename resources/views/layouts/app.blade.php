@@ -129,7 +129,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
                         @if (Auth::user()->avatar)
-                            <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="{{ Auth::user()->name }}"
+                            <img src="{{ str_starts_with(Auth::user()->avatar, 'data:') ? Auth::user()->avatar : asset('storage/' . Auth::user()->avatar) }}" alt="{{ Auth::user()->name }}"
                                  class="w-9 h-9 rounded-full object-cover border border-indigo-400 shrink-0">
                         @else
                             <div class="w-9 h-9 rounded-full bg-indigo-900 dark:bg-slate-800 text-indigo-100 flex items-center justify-center text-sm font-bold shrink-0">
