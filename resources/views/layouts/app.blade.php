@@ -27,18 +27,6 @@
                 lucide.createIcons();
             }
         });
-
-        // Auto-refresh data di background (tanpa reload halaman & tanpa mengganggu saat mengetik)
-        if (!window.__smartInventoryAutoRefresh) {
-            window.__smartInventoryAutoRefresh = setInterval(function () {
-                if (document.visibilityState !== 'visible') return;
-                const active = document.activeElement;
-                if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) return;
-                if (window.Turbo) {
-                    window.Turbo.visit(window.location.href, { action: 'replace' });
-                }
-            }, 15000);
-        }
     </script>
     <style>
         @media print {
@@ -252,22 +240,32 @@
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
             window.dispatchEvent(new Event('themeChanged'));
         }
-        document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
-        document.getElementById('theme-toggle-guest')?.addEventListener('click', toggleTheme);
 
-        const sidebar = document.getElementById('sidebar');
-        const mainWrapper = document.getElementById('main-wrapper');
-        document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
-            if (!sidebar) return;
-            if (window.innerWidth >= 1024) {
-                const isClosed = sidebar.classList.toggle('lg:translate-x-0');
-                sidebar.classList.toggle('-translate-x-full', !isClosed);
-                mainWrapper?.classList.toggle('lg:pl-64', isClosed);
-            } else {
-                sidebar.classList.toggle('-translate-x-full');
-            }
-        });
-        document.getElementById('sidebar-close')?.addEventListener('click', () => sidebar?.classList.add('-translate-x-full'));
+        if (!window.__smartInventoryUiBound) {
+            window.__smartInventoryUiBound = true;
+            document.addEventListener('click', function (e) {
+                if (e.target.closest('#theme-toggle') || e.target.closest('#theme-toggle-guest')) {
+                    toggleTheme();
+                    return;
+                }
+                if (e.target.closest('#sidebar-toggle')) {
+                    const sidebar = document.getElementById('sidebar');
+                    const mainWrapper = document.getElementById('main-wrapper');
+                    if (!sidebar) return;
+                    if (window.innerWidth >= 1024) {
+                        const isClosed = sidebar.classList.toggle('lg:translate-x-0');
+                        sidebar.classList.toggle('-translate-x-full', !isClosed);
+                        mainWrapper?.classList.toggle('lg:pl-64', isClosed);
+                    } else {
+                        sidebar.classList.toggle('-translate-x-full');
+                    }
+                    return;
+                }
+                if (e.target.closest('#sidebar-close')) {
+                    document.getElementById('sidebar')?.classList.add('-translate-x-full');
+                }
+            });
+        }
     </script>
     @stack('scripts')
 </body>
